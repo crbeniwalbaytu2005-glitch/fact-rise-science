@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10243a">
+<title>Fact Rise Science</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--navy:#10243a;--blue:#1d5fa7;--green:#16734a;--bg:#f3f6fa;--card:#fff;--text:#172334}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;color:var(--text)}
+header{background:linear-gradient(120deg,#10243a,#1d5fa7);color:white;padding:22px 16px 18px}
+header h1{margin:0;font-size:25px;letter-spacing:.3px}header p{margin:5px 0 0;color:#dceafa;font-size:13px}
+main{max-width:850px;margin:auto;padding:14px}
+.panel{background:var(--card);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 3px 14px #10243a0c}
+h2{font-size:18px;margin:0 0 12px}.muted{color:#617187;font-size:13px}
+.tabs,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+button,select,input,textarea{font:inherit}button{border:0;border-radius:11px;padding:12px 14px;background:var(--blue);color:white;font-weight:650;cursor:pointer}
+button.secondary{background:#e8eef6;color:#17324e}button.green{background:var(--green)}button:disabled{opacity:.45}
+select,input,textarea{width:100%;padding:11px;border:1px solid #ccd6e2;border-radius:10px;background:white;margin:5px 0 10px}
+label{font-size:13px;font-weight:650}.subject{min-height:84px;text-align:left;background:#f5f8fc;color:#19314b;border:1px solid #dce5ef}
+.subject strong{display:block;font-size:17px;margin-bottom:4px}.hidden{display:none!important}
+.option{display:block;width:100%;text-align:left;margin:8px 0;background:#f2f6fb;color:#18324c;border:1px solid #dbe4ee}
+.option.selected{border:2px solid var(--blue);background:#e8f1fc}.option.correct{background:#e5f6eb;border-color:#198754}.option.wrong{background:#fff0ef;border-color:#c43d36}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.pill{display:inline-block;padding:4px 9px;border-radius:99px;background:#eaf1f8;color:#284b6e;font-size:12px;margin:2px}
+footer{text-align:center;color:#6b7888;font-size:12px;padding:20px}
+.small{font-size:12px}.question{font-size:17px;line-height:1.55;margin:12px 0}
+</style>
+</head>
+<body>
+<header><h1>FACT RISE SCIENCE</h1><p>NCERT • CLASS 11 & 12 • NEET | अपनी भाषा, अपनी तैयारी</p></header>
+<main>
+<section id="home">
+ <div class="panel">
+  <h2>अपना माध्यम चुनें / Choose Medium</h2>
+  <div class="tabs">
+   <button class="green" onclick="setMedium('hi')">हिंदी माध्यम</button>
+   <button onclick="setMedium('en')">English Medium</button>
+  </div>
+  <p class="muted">दोनों माध्यमों का प्रश्न बैंक और प्रगति अलग-अलग रखी जाती है।</p>
+ </div>
+ <div class="panel hidden" id="subjects">
+  <h2 id="mediumTitle">विषय चुनें</h2>
+  <div class="grid">
+   <button class="subject" onclick="chooseSubject('Physics')"><strong>⚡ Physics</strong><span id="physicsLabel">भौतिक विज्ञान</span></button>
+   <button class="subject" onclick="chooseSubject('Chemistry')"><strong>🧪 Chemistry</strong><span id="chemLabel">रसायन विज्ञान</span></button>
+   <button class="subject" onclick="chooseSubject('Biology')"><strong>🧬 Biology</strong><span id="bioLabel">जीव विज्ञान</span></button>
+   <button class="subject" onclick="showAdmin()"><strong>⚙ Admin</strong><span>प्रश्न जोड़ें / Import questions</span></button>
+  </div>
+ </div>
+ <div class="panel hidden" id="chapters">
+  <div class="row"><h2 id="subjectTitle">विषय</h2><button class="secondary" onclick="goHome()">← Home</button></div>
+  <label>कक्षा / Class</label><select id="classSelect" onchange="renderChapters()"><option value="11">Class 11</option><option value="12">Class 12</option></select>
+  <div id="chapterList"></div>
+ </div>
+ <div class="panel hidden" id="quiz">
+  <div class="row"><span id="quizMeta" class="pill"></span><span id="progress" class="pill"></span></div>
+  <div id="questionText" class="question"></div><div id="options"></div>
+  <p id="feedback" class="muted"></p>
+  <div class="row"><button class="secondary" onclick="goChapters()">विषय/अध्याय बदलें</button><button id="nextBtn" onclick="nextQuestion()" disabled>अगला प्रश्न →</button></div>
+ </div>
+ <div class="panel hidden" id="result"></div>
+ <div class="panel hidden" id="admin">
+  <div class="row"><h2>Admin: प्रश्न बैंक</h2><button class="secondary" onclick="goHome()">Home</button></div>
+  <p class="muted">JSON फाइल से प्रश्न जोड़ें। यह शुरुआती ऐप स्थानीय फोन में प्रश्न सहेजता है।</p>
+  <label>JSON प्रश्न फाइल चुनें</label><input type="file" id="jsonFile" accept=".json,application/json">
+  <button class="green" onclick="importQuestions()">Import Questions</button>
+  <p id="importStatus" class="muted"></p>
+  <button class="secondary" onclick="downloadTemplate()">Sample JSON डाउनलोड करें</button>
+  <button class="secondary" onclick="exportQuestions()">अपने प्रश्न Export करें</button>
+  <p class="small muted">सुझाया गया JSON प्रारूप: medium (hi/en), subject (Physics/Chemistry/Biology), class (11/12), chapter, question, options (4), answer (0–3), explanation.</p>
+  <textarea id="manualJson" rows="5" placeholder="या यहाँ JSON पेस्ट करें"></textarea>
+  <button onclick="importPasted()">पेस्ट किए JSON को जोड़ें</button>
+ </div>
+ <div class="panel">
+  <h2>ऐप की स्थिति</h2><p class="muted" id="stats">इस डिवाइस पर सहेजे गए प्रश्न: 6 नमूना प्रश्न।</p>
+  <p class="small muted">पहली बार ऐप खोलने के बाद इंटरनेट बंद करके जाँचें। GitHub Pages पर प्रकाशित होने और एक बार लोड होने के बाद ऐप shell ऑफलाइन उपलब्ध रहेगा।</p>
+ </div>
+</section>
+</main>
+<footer>Design by CR BENIWAL, KKD • Fact Rise</footer>
+<script>
+const $=id=>document.getElementById(id);
+let medium='hi',subject='Physics',chapter='',items=[],idx=0,score=0,answered=false,chosenClass='11';
+const samples=[
+{medium:'hi',subject:'Physics',class:'11',chapter:'मात्रक एवं मापन',question:'बल का SI मात्रक क्या है?',options:['जूल','न्यूटन','वाट','पास्कल'],answer:1,explanation:'बल का SI मात्रक न्यूटन (N) है।'},
+{medium:'en',subject:'Physics',class:'11',chapter:'Units and Measurement',question:'What is the SI unit of force?',options:['Joule','Newton','Watt','Pascal'],answer:1,explanation:'The SI unit of force is newton (N).'},
+{medium:'hi',subject:'Chemistry',class:'11',chapter:'परमाणु की संरचना',question:'इलेक्ट्रॉन पर कौन-सा आवेश होता है?',options:['धनात्मक','ऋणात्मक','उदासीन','परिवर्तनीय'],answer:1,explanation:'इलेक्ट्रॉन पर ऋणात्मक आवेश होता है।'},
+{medium:'en',subject:'Chemistry',class:'11',chapter:'Structure of Atom',question:'What charge does an electron carry?',options:['Positive','Negative','Neutral','Variable'],answer:1,explanation:'An electron carries a negative charge.'},
+{medium:'hi',subject:'Biology',class:'11',chapter:'जीव जगत',question:'जीवों के वैज्ञानिक नामकरण की द्विपद पद्धति किसने दी?',options:['डार्विन','लिनियस','मेंडल','लैमार्क'],answer:1,explanation:'द्विपद नामकरण पद्धति कैरोलस लिनियस ने दी।'},
+{medium:'en',subject:'Biology',class:'11',chapter:'The Living World',question:'Who proposed binomial nomenclature?',options:['Darwin','Linnaeus','Mendel','Lamarck'],answer:1,explanation:'Carolus Linnaeus proposed binomial nomenclature.'}
+];
+function allQ(){try{return [...samples,...JSON.parse(localStorage.getItem('fr_questions')||'[]')]}catch(e){return samples}}
+function setMedium(m){medium=m;$('subjects').classList.remove('hidden');$('mediumTitle').textContent=m==='hi'?'हिंदी माध्यम – विषय चुनें':'English Medium – Choose Subject';$('physicsLabel').textContent=m==='hi'?'भौतिक विज्ञान':'Physics';$('chemLabel').textContent=m==='hi'?'रसायन विज्ञान':'Chemistry';$('bioLabel').textContent=m==='hi'?'जीव विज्ञान':'Biology';hide(['chapters','quiz','result','admin']);updateStats()}
+function chooseSubject(s){subject=s;$('subjectTitle').textContent=(medium==='hi'?({Physics:'भौतिक विज्ञान',Chemistry:'रसायन विज्ञान',Biology:'जीव विज्ञान'}[s]):s);$('chapters').classList.remove('hidden');hide(['quiz','result','admin']);renderChapters()}
+function renderChapters(){chosenClass=$('classSelect').value;let qs=allQ().filter(q=>q.medium===medium&&q.subject===subject&&String(q.class)===chosenClass);let names=[...new Set(qs.map(q=>q.chapter))];if(!names.length)names=[medium==='hi'?'अध्यायवार प्रश्न जल्द जोड़े जाएंगे':'Chapter questions will be added'];$('chapterList').innerHTML=names.map(c=>`<button class="subject" style="width:100%;margin:5px 0" onclick="startQuiz(${JSON.stringify(c).replace(/"/g,'&quot;')})"><strong>${c}</strong><span class="muted">${qs.filter(q=>q.chapter===c).length} questions</span></button>`).join('')}
+function startQuiz(c){chapter=c;items=allQ().filter(q=>q.medium===medium&&q.subject===subject&&String(q.class)===chosenClass&&q.chapter===c);if(!items.length){alert(medium==='hi'?'इस अध्याय के प्रश्न अभी नहीं जोड़े गए हैं। Admin से प्रश्न Import करें।':'No questions added for this chapter yet. Import questions from Admin.');return}idx=0;score=0;hide(['chapters','result','admin']);$('quiz').classList.remove('hidden');renderQ()}
+function renderQ(){answered=false;let q=items[idx];$('quizMeta').textContent=(medium==='hi'?'प्रश्न':'Question')+' '+(idx+1)+' / '+items.length;$('progress').textContent=(medium==='hi'?'सही':'Correct')+': '+score;$('questionText').textContent=q.question;$('feedback').textContent='';$('nextBtn').disabled=true;$('nextBtn').textContent=idx===items.length-1?'परिणाम देखें':'अगला प्रश्न →';$('options').innerHTML=q.options.map((o,i)=>`<button class="option" onclick="answer(${i})">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}
+function answer(i){if(answered)return;answered=true;let q=items[idx];[...$('options').children].forEach((b,j)=>{b.disabled=true;if(j===q.answer)b.classList.add('correct');if(j===i&&i!==q.answer)b.classList.add('wrong')});if(i===q.answer)score++;$('feedback').textContent=(i===q.answer?'✓ ':'✗ ')+(q.explanation||'');$('progress').textContent=(medium==='hi'?'सही':'Correct')+': '+score;$('nextBtn').disabled=false}
+function nextQuestion(){if(!answered)return;if(idx<items.length-1){idx++;renderQ()}else{hide(['quiz']);$('result').classList.remove('hidden');$('result').innerHTML=`<h2>${medium==='hi'?'टेस्ट परिणाम':'Test Result'}</h2><p class="question">${medium==='hi'?'आपका स्कोर':'Your score'}: <b>${score}/${items.length}</b></p><button onclick="startQuiz(chapter)">दोबारा टेस्ट दें / Retry</button> <button class="secondary" onclick="goChapters()">अध्याय बदलें</button>`}}
+function hide(ids){ids.forEach(id=>$(id).classList.add('hidden'))}
+function goHome(){hide(['subjects','chapters','quiz','result','admin'])}
+function goChapters(){hide(['quiz','result','admin']);$('chapters').classList.remove('hidden');renderChapters()}
+function showAdmin(){hide(['chapters','quiz','result']);$('admin').classList.remove('hidden')}
+function saveImported(arr){if(!Array.isArray(arr))throw Error('JSON must be an array');arr.forEach(q=>{if(!['hi','en'].includes(q.medium)||!['Physics','Chemistry','Biology'].includes(q.subject)||!['11','12',11,12].includes(q.class)||!q.chapter||!q.question||!Array.isArray(q.options)||q.options.length<2||!Number.isInteger(q.answer)||q.answer<0||q.answer>=q.options.length)throw Error('हर प्रश्न में medium, subject, class, chapter, question, options और सही answer जरूरी हैं।')});let old=JSON.parse(localStorage.getItem('fr_questions')||'[]');localStorage.setItem('fr_questions',JSON.stringify(old.concat(arr)));$('importStatus').textContent=arr.length+' प्रश्न इस फोन में सेव हुए।';updateStats()}
+function importQuestions(){let f=$('jsonFile').files[0];if(!f){$('importStatus').textContent='पहले JSON फाइल चुनें।';return}let r=new FileReader();r.onload=()=>{try{saveImported(JSON.parse(r.result))}catch(e){$('importStatus').textContent='त्रुटि: '+e.message}};r.readAsText(f)}
+function importPasted(){try{saveImported(JSON.parse($('manualJson').value))}catch(e){$('importStatus').textContent='त्रुटि: '+e.message}}
+function downloadTemplate(){let t=[{medium:'hi',subject:'Physics',class:11,chapter:'गति के नियम',question:'न्यूटन का प्रथम नियम किससे संबंधित है?',options:['जड़त्व','ऊर्जा','संवेग','गुरुत्व'],answer:0,explanation:'प्रथम नियम जड़त्व का नियम है।'}];download('fact-rise-question-template.json',JSON.stringify(t,null,2))}
+function exportQuestions(){download('fact-rise-my-questions.json',localStorage.getItem('fr_questions')||'[]')}
+function download(name,data){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
+function updateStats(){let n=JSON.parse(localStorage.getItem('fr_questions')||'[]').length;$('stats').textContent='इस डिवाइस पर आपके जोड़े हुए प्रश्न: '+n+' | नमूना प्रश्न: 6।'}
+updateStats();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
